@@ -34,12 +34,15 @@ particle-detector/
 ├── environment.yml        # Conda environment file
 ├── requirements.txt       # Python dependencies
 ├── setup.py               # Package setup file
-└── setup.sh               # Environment setup script
+├── setup.sh               # Environment setup script for macOS/Linux
+└── setup.bat              # Environment setup script for Windows
 ```
 
 ## Installation
 
-### Option 1: Using Conda (Recommended)
+### macOS / Linux
+
+#### Option 1: Using Conda (Recommended)
 
 ```bash
 # Clone the repository
@@ -53,7 +56,7 @@ cd particle-detector
 conda activate particle-detector
 ```
 
-### Option 2: Using Virtualenv
+#### Option 2: Using Virtualenv
 
 ```bash
 # Clone the repository
@@ -67,6 +70,50 @@ cd particle-detector
 source env/particle-detector/bin/activate
 ```
 
+### Windows
+
+#### Option 1: Using Conda (Recommended)
+
+```cmd
+# Clone the repository
+git clone https://github.com/yourusername/particle-detector.git
+cd particle-detector
+
+# Run the setup script
+setup.bat
+
+# Activate the environment
+conda activate particle-detector
+```
+
+#### Option 2: Using Virtualenv
+
+```cmd
+# Clone the repository
+git clone https://github.com/yourusername/particle-detector.git
+cd particle-detector
+
+# Run the setup script
+setup.bat
+
+# Activate the environment
+env\particle-detector\Scripts\activate.bat
+```
+
+#### Windows-Specific Notes
+
+- If you encounter permission issues when running scripts, you may need to adjust PowerShell's execution policy:
+  ```powershell
+  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+  ```
+
+- For running Python scripts directly, use:
+  ```cmd
+  python scripts\calibrate.py path\to\image.png --output_dir results\calibration
+  ```
+
+- If you're using Git Bash on Windows, you can use the Unix-style commands with forward slashes.
+
 ## Usage
 
 ### 1. Calibrate Detection Parameters
@@ -74,15 +121,14 @@ source env/particle-detector/bin/activate
 Before processing your images, it's recommended to calibrate the detection parameters using a representative image:
 
 ```bash
-# Using the script directly
+# macOS/Linux
 ./scripts/calibrate.py path/to/image.png --output_dir results/calibration
 
-# Or using the installed command
-particle-calibrate path/to/image.png --output_dir results/calibration
+# Windows
+python scripts\calibrate.py path\to\image.png --output_dir results\calibration
 ```
 
 This will open an interactive window where you can adjust:
-- Brightness threshold: Minimum brightness to consider a pixel part of a particle
 - Min size: Minimum particle size in pixels
 - Max size: Maximum particle size in pixels
 - Min circularity: Minimum circularity (0-1) to filter out non-circular objects
@@ -90,35 +136,33 @@ This will open an interactive window where you can adjust:
 ### 2. Process a Single Image
 
 ```bash
-# Using the script directly
+# macOS/Linux
 ./scripts/detect_single.py path/to/image.png --output_dir results/single --show
 
-# Or using the installed command
-particle-detect path/to/image.png --output_dir results/single --show
+# Windows
+python scripts\detect_single.py path\to\image.png --output_dir results\single --show
 ```
 
 Optional arguments:
-- `--min_brightness`: Brightness threshold (default: 180)
 - `--min_size`: Minimum particle size in pixels (default: 5)
 - `--max_size`: Maximum particle size in pixels (default: 500)
-- `--min_circularity`: Minimum circularity (default: 0.5)
+- `--min_circularity`: Minimum circularity (default: 0.6)
 - `--show`: Display the visualization
 
 ### 3. Process Multiple Images
 
 ```bash
-# Using the script directly
+# macOS/Linux
 ./scripts/process_images.py data/raw --output_dir results
 
-# Or using the installed command
-particle-batch data/raw --output_dir results
+# Windows
+python scripts\process_images.py data\raw --output_dir results
 ```
 
 Optional arguments:
-- `--min_brightness`: Brightness threshold (default: 180)
 - `--min_size`: Minimum particle size in pixels (default: 5)
 - `--max_size`: Maximum particle size in pixels (default: 500)
-- `--min_circularity`: Minimum circularity (default: 0.5)
+- `--min_circularity`: Minimum circularity (default: 0.6)
 
 ## Output
 
@@ -132,9 +176,28 @@ The tool generates:
 
 For optimal particle detection:
 1. Start with a representative image
-2. Adjust brightness threshold to separate particles from background
-3. Set min/max size to filter out noise and large artifacts
-4. Use circularity to differentiate between particles and non-circular objects
+2. Adjust min/max size to filter out noise and large artifacts
+3. Use circularity to differentiate between particles and non-circular objects
+4. Look for small bright spots that represent actual particles
+5. Use the color-coded visualization to identify different particle size categories:
+   - Green: Small particles (<20px)
+   - Orange: Medium particles (20-100px)
+   - Red: Large particles (>100px)
+
+## Troubleshooting
+
+### Common Issues
+
+1. **OpenCV Installation Problems**:
+   - Windows: Try `pip install opencv-python-headless` if you have issues with the regular OpenCV package
+   - macOS: You may need to install XQuartz for GUI functionality
+
+2. **Display Issues**:
+   - If matplotlib displays don't appear, try adding `plt.switch_backend('TkAgg')` at the beginning of your script
+
+3. **Performance Issues**:
+   - For large images, try processing them in batches or reducing the resolution
+   - Adjust the min_size parameter to filter out smaller noise particles
 
 ## License
 
